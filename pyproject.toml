@@ -1,0 +1,108 @@
+[project]
+name = "bt-ee-hub-cli"
+version = "0.6.2"
+description = "Unofficial command-line tool and Python library for the EE Smart Hub Plus and BT Smart Hub 3 routers: connected devices, port forwarding, Wi-Fi and DHCP, over USP (TR-369) and MQTT."
+readme = "README.md"
+license = "MIT AND BSD-3-Clause"  # BSD-3-Clause: the modules generated from proto/
+license-files = ["LICENSE", "proto/LICENSE-BBF"]
+requires-python = ">=3.11"
+keywords = [
+    "bt",
+    "ee",
+    "bt smart hub 3",
+    "ee smart hub plus",
+    "ee smart hub 6 plus",
+    "smart hub",
+    "sh31b",
+    "sh32b",
+    "router",
+    "command line",
+    "cli",
+    "port forwarding",
+    "connected devices",
+    "wifi",
+    "dhcp",
+    "usp",
+    "tr-369",
+    "tr-181",
+    "mqtt",
+    "websocket",
+    "hub manager",
+    "192.168.1.254",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Intended Audience :: End Users/Desktop",
+    "Intended Audience :: System Administrators",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: System :: Networking",
+    "Topic :: System :: Networking :: Monitoring",
+    "Typing :: Typed",
+]
+dependencies = [
+    "keyring>=25",
+    "paho-mqtt>=2.1",
+    "protobuf>=7.35.1",
+    "rich>=13",
+    "typer>=0.15",
+]
+
+[project.urls]
+Source = "https://github.com/Peterhepden/bt-ee-hub-cli"
+Issues = "https://github.com/Peterhepden/bt-ee-hub-cli/issues"
+Changelog = "https://github.com/Peterhepden/bt-ee-hub-cli/blob/main/CHANGELOG.md"
+
+[project.scripts]
+hubctl = "hubctl.cli:run"
+
+[build-system]
+requires = ["uv_build>=0.13.14,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "hubctl"  # the distribution is bt-ee-hub-cli ("hubctl" is taken on PyPI)
+
+[dependency-groups]
+dev = [
+    "amqtt>=0.12.2",
+    "grpcio-tools>=1.86.0",
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "pytest-timeout>=2.4.0",
+    "ruff>=0.17.7",
+    "types-protobuf>=7.35.1.20261122",
+]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+extend-exclude = ["src/hubctl/_proto"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "PT"]
+
+[tool.mypy]
+strict = true
+python_version = "3.11"
+files = ["src", "tests"]
+exclude = ["src/hubctl/_proto/.*_pb2\\.py$"]
+
+[[tool.mypy.overrides]]
+module = ["amqtt.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["hubctl._proto.*"]
+ignore_errors = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+timeout = 60
+addopts = "-ra"
