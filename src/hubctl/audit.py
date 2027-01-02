@@ -87,7 +87,7 @@ def check_pinholes(policy: Policy, holes: list[model.Pinhole], now: str) -> list
                     "pinholes",
                     "warn",
                     f"stale pinhole still listed (lease ended {p.expires}): {text}. "
-                    "Probably closed; confirm with an outside port scan",
+                    "It can still let traffic in until the hub restarts",
                 )
             )
         else:

@@ -137,8 +137,8 @@ $ hubctl audit
 │                │        │ 41641 -> 192.168.1.10 (NAT-PMP 41641 udp)          │
 │ pinholes       │ WARN   │ stale pinhole still listed (lease ended            │
 │                │        │ 2026-06-01T09:00:00Z): PCP TCP 51413 ->            │
-│                │        │ 192.168.1.20 (PCP MAP 0123abcd). Probably closed;  │
-│                │        │ confirm with an outside port scan                  │
+│                │        │ 192.168.1.20 (PCP MAP 0123abcd). It can still let  │
+│                │        │ traffic in until the hub restarts                  │
 │ firewall_rules │ OK     │ only the hub's own 0 firewall rule(s)              │
 │ wifi_radios    │ OK     │ all 1 radio(s) on                                  │
 │ open_wifi      │ OK     │ no open network broadcasting (1 broadcasting)      │

@@ -2,6 +2,10 @@
 
 Versions up to 0.6.0 were development versions: none was tagged or published.
 
+## Unreleased
+
+- `audit`: for a pinhole whose time has run out but that is still in the list, the warning says it can still let traffic in until the hub restarts. Before, it said the pinhole was probably closed.
+
 ## 0.6.2 (2026-12-31)
 
 - The project and the package are now called `bt-ee-hub-cli`, so that people looking for either brand can find it. The command, the Python import, the config folder and the `HUBCTL_` variables are still `hubctl`. If you installed it as `bt-hubctl`, uninstall that first.
