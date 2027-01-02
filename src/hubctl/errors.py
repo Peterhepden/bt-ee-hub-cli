@@ -49,6 +49,10 @@ class UspError(HubctlError):
         super().__init__(f"USP error {code}{where}: {message}")
 
 
+class UnclearAnswer(UspError):
+    """An answer hubctl can't make sense of: the hub may have done what was asked all the same."""
+
+
 class InvalidChange(HubctlError):
     """A planned change is invalid or would conflict with the hub's current state."""
 

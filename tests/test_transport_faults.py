@@ -10,7 +10,9 @@ import time
 from collections.abc import Iterator
 from contextlib import contextmanager
 
+import paho.mqtt.client as mqtt
 import pytest
+from paho.mqtt.enums import CallbackAPIVersion
 
 from hubctl.errors import AuthenticationFailed, ConnectionFailed, RequestTimeout
 from hubctl.transport import AccessLevel, UspClient
@@ -163,3 +165,10 @@ def test_a_refused_login_is_not_raised_again_once_the_hub_accepts() -> None:
             client.connect()
         client.connect()
         client.close()
+
+
+def test_a_message_with_a_broken_topic_does_not_end_the_network_thread() -> None:
+    client = UspClient("mqtt://127.0.0.1:1", "012345-X")
+    message = mqtt.MQTTMessage(topic=b"\xff")  # not text: even reading .topic fails
+    message.payload = b"junk"
+    client._on_message(mqtt.Client(CallbackAPIVersion.VERSION2), None, message)

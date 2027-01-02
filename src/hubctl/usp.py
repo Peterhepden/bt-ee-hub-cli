@@ -18,7 +18,7 @@ from google.protobuf.message import DecodeError
 
 from hubctl._proto import usp_msg_1_0_pb2 as msg_pb
 from hubctl._proto import usp_record_1_0_pb2 as record_pb
-from hubctl.errors import UspError
+from hubctl.errors import UnclearAnswer, UspError
 
 USP_VERSION = "1.0"
 
@@ -157,7 +157,10 @@ def unwrap(data: bytes | bytearray) -> tuple[record_pb.Record, Msg]:
 
 def type_name(msg: Msg) -> str:
     """``GET``, ``GET_RESP`` ... for log and error messages."""
-    return msg_pb.Header.MsgType.Name(msg.header.msg_type)
+    try:
+        return msg_pb.Header.MsgType.Name(msg.header.msg_type)
+    except ValueError:  # a number this version doesn't know
+        return f"type {msg.header.msg_type}"
 
 
 def raise_for_error(msg: Msg) -> None:
@@ -176,7 +179,9 @@ def _answer(msg: Msg, kind: str) -> Any:
     body = msg.body
     if body.WhichOneof("msg_body") != "response" or body.response.WhichOneof("resp_type") != kind:
         wanted = kind.removesuffix("_resp").replace("_", " ")
-        raise UspError(7000, f"the hub's answer ({type_name(msg)}) is not an answer to a {wanted} request")
+        raise UnclearAnswer(
+            7000, f"the hub's answer ({type_name(msg)}) is not an answer to a {wanted} request"
+        )
     return getattr(body.response, kind)
 
 
@@ -248,7 +253,7 @@ def parse_add_resp(msg: Msg) -> list[str]:
         ok = status.oper_success
         _param_error(ok.instantiated_path, ok.param_errs)
         if not ok.instantiated_path:
-            raise UspError(7000, "the hub's answer doesn't name the row it made", res.requested_path)
+            raise UnclearAnswer(7000, "the hub's answer doesn't name the row it made", res.requested_path)
         created.append(ok.instantiated_path)
     return created
 

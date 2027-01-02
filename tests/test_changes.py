@@ -12,6 +12,7 @@ from hubctl.errors import (
     ConnectionLost,
     InvalidChange,
     RequestTimeout,
+    UnclearAnswer,
     UspError,
     VerificationFailed,
 )
@@ -573,13 +574,26 @@ def test_deleted_rows_come_back_when_a_later_change_fails(agent: FakeAgent) -> N
 
 
 @pytest.mark.parametrize(
-    "error", [RequestTimeout("no answer"), ConnectionLost("closed"), KeyboardInterrupt()]
+    "error",
+    [
+        RequestTimeout("no answer"),
+        ConnectionLost("closed"),
+        UnclearAnswer(7000, "not an answer"),
+        KeyboardInterrupt(),
+    ],
 )
 def test_no_answer_is_reported_as_unsure_and_put_back(agent: FakeAgent, error: BaseException) -> None:
     hub = Breaks(agent, 1, error)
     with pytest.raises(ApplyFailed, match=r"may have made that change anyway.*Rolled back"):
         changes.apply(hub, changes.plan_upnp(hub, False), settle=0)
     assert agent.data["Device.UPnP.Device.Enable"] == "1"
+
+
+def test_an_add_whose_answer_names_no_row_says_to_check(agent: FakeAgent) -> None:
+    hub = Breaks(agent, 1, UnclearAnswer(7000, "the hub's answer doesn't name the row it made"))
+    plan = changes.plan_portmap_add(hub, name="game", protocol="TCP", external=27015, to="192.168.1.20")
+    with pytest.raises(ApplyFailed, match="may have made that change anyway: check it"):
+        changes.apply(hub, plan, settle=0)
 
 
 def test_a_refused_first_change_is_just_an_error(agent: FakeAgent) -> None:
@@ -712,7 +726,13 @@ def test_a_hidden_password_gets_until_time_is_up_to_show(
 
 
 @pytest.mark.parametrize(
-    "error", [RequestTimeout("no answer"), ConnectionLost("closed"), KeyboardInterrupt()]
+    "error",
+    [
+        RequestTimeout("no answer"),
+        ConnectionLost("closed"),
+        UnclearAnswer(7000, "not an answer"),
+        KeyboardInterrupt(),
+    ],
 )
 def test_a_hidden_password_is_never_put_back_as_empty(agent: FakeAgent, error: BaseException) -> None:
     agent.data[GUI_PASSWORD] = "the old one"

@@ -7,7 +7,7 @@ import pytest
 from hubctl import usp
 from hubctl._proto import usp_msg_1_0_pb2 as msg_pb
 from hubctl._proto import usp_record_1_0_pb2 as record_pb
-from hubctl.errors import UspError
+from hubctl.errors import UnclearAnswer, UspError
 
 
 def test_get_round_trips_through_a_record() -> None:
@@ -128,6 +128,14 @@ def test_an_answer_of_the_wrong_kind_is_an_error(parse: Any, own: int | None) ->
         else:
             with pytest.raises(UspError, match="is not an answer to"):
                 parse(answer)
+
+
+def test_a_message_type_it_does_not_know_is_an_error_too() -> None:
+    """Not a ValueError, which nothing that undoes a half-made change would catch."""
+    msg = msg_pb.Msg()
+    msg.header.msg_type = 99  # type: ignore[assignment]
+    with pytest.raises(UnclearAnswer, match=r"\(type 99\) is not an answer to a set request"):
+        usp.parse_set_resp(msg)
 
 
 def test_an_add_that_names_no_row_is_an_error() -> None:

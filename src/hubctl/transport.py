@@ -35,6 +35,7 @@ from hubctl.errors import (
     ConnectionFailed,
     ConnectionLost,
     RequestTimeout,
+    UnclearAnswer,
     UspError,
 )
 
@@ -334,7 +335,7 @@ class UspClient:
         """Create a row in ``table`` and return its path."""
         created = usp.parse_add_resp(self.request(usp.build_add(table, params)))
         if len(created) != 1:
-            raise UspError(7000, f"expected one created object, got {len(created)}", table)
+            raise UnclearAnswer(7000, f"expected one created object, got {len(created)}", table)
         return created[0]
 
     def operate(self, command: str, args: dict[str, str] | None = None) -> dict[str, str]:
@@ -461,7 +462,8 @@ class UspClient:
         try:
             self._handle(client, message)
         except Exception:
-            log.warning("ignoring a message on %s that could not be handled", message.topic, exc_info=True)
+            # Without message.topic: reading it fails when the topic isn't valid text.
+            log.warning("ignoring a message that could not be handled", exc_info=True)
 
     def _handle(self, client: mqtt.Client, message: mqtt.MQTTMessage) -> None:
         try:

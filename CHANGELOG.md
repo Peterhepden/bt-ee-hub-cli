@@ -5,6 +5,8 @@ Versions up to 0.6.0 were development versions: none was tagged or published.
 ## Unreleased
 
 - `audit`: for a pinhole whose time has run out but that is still in the list, the warning says it can still let traffic in until the hub restarts. Before, it said the pinhole was probably closed.
+- When the hub makes a change but its answer can't be understood, hubctl says that the change may have been made, and puts back what it can. Before, it only said that the change had failed.
+- An answer of a type hubctl doesn't know, or a message with a broken topic name, no longer stops it half-way.
 
 ## 0.6.2 (2026-12-31)
 

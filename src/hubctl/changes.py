@@ -28,6 +28,7 @@ from hubctl.errors import (
     HubctlError,
     InvalidChange,
     RequestTimeout,
+    UnclearAnswer,
     UspError,
     VerificationFailed,
 )
@@ -235,8 +236,8 @@ def _rollback(hub: Hub, done: Sequence[Applied]) -> tuple[list[str], list[str]]:
 
 
 def _uncertain(exc: BaseException) -> bool:
-    """True if the request may have reached the hub although no answer came back."""
-    return isinstance(exc, (RequestTimeout, ConnectionLost, KeyboardInterrupt))
+    """True if the hub may have done what was asked although no clear answer came back."""
+    return isinstance(exc, (RequestTimeout, ConnectionLost, UnclearAnswer, KeyboardInterrupt))
 
 
 def _listed(items: Sequence[str]) -> str:
@@ -276,7 +277,9 @@ def apply(
             if unsure and not sent:  # it happened while checking the hub first
                 message += " That was before it was sent, so this one was not made."
             elif unsure:
-                message += " No answer came back, so the hub may have made that change anyway: check it."
+                message += (
+                    " No clear answer came back, so the hub may have made that change anyway: check it."
+                )
                 if change.kind == "set" and set(change.params) <= set(change.before):
                     started.append(Applied(change, change.path))  # safe to put back either way
             undone, left = _rollback(hub, started)
