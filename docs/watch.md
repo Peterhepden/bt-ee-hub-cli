@@ -172,7 +172,8 @@ This is the JSON that `hubctl notify-test` posted to a test server on the same c
     {
       "kind": "device-new",
       "text": "hubctl notify-test: this is only a test",
-      "time": "2026-12-30T15:21:31+00:00"
+      "time": "2026-12-30T15:21:31+00:00",
+      "mac": null
     }
   ]
 }

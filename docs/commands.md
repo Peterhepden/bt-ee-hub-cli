@@ -214,7 +214,7 @@ A snapshot is every setting the hub has (its whole data model) in one JSON file.
 - `-o FILE`, `--output FILE`: write it somewhere else. `-o -` prints it. A folder in place of a file name is an error.
 - `--path Device.WiFi.`: save one part of the tree.
 - `--include-secrets`: keep Wi-Fi and other passwords. Without it they are replaced by `<redacted>`.
-- The file starts with a few lines about itself: `host`, `taken`, `model`, `firmware`, `serial`, `root` (the part of the tree it holds) and `redacted`. `restore` uses the serial number to tell your hub from another one.
+- The file says a few things about itself: `host`, `taken`, `model`, `firmware` and `redacted` at the start, and `root` (the part of the tree it holds) and `serial` at the very end. `restore` uses the serial number to tell your hub from another one.
 
 `diff`:
 
